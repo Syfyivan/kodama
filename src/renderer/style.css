@@ -2439,7 +2439,7 @@ body[data-performance-mode="saver"] .spirit-spark {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .bubble-session-event .bubble-target {
@@ -2779,6 +2779,21 @@ body[data-performance-mode="saver"] .spirit-spark {
   transition: border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
 }
 
+/* The status remains readable without relying on the border color. */
+.bubble-state-label{display:inline-flex;margin:8px 0 6px;padding:3px 8px;border-radius:6px;background:var(--kodama-accent-soft);color:var(--kodama-accent-deep);font-size:11px;font-weight:700}
+.bubble-waiting .bubble-state-label{background:#fff0d9;color:#935519}
+.bubble-done .bubble-state-label{background:#e4f4eb;color:#276a4d}
+.bubble-failed{border-left-color:var(--kodama-danger)}
+.bubble-failed .bubble-state-label{background:#fbe9e9;color:#9d3e4b}
+.bubble-expanded-text{display:flex;flex-direction:column;font-size:12px}
+.bubble-expanded-text summary{cursor:pointer;color:var(--kodama-accent-deep);padding:7px 0;min-height:30px}
+.bubble-full-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;max-height:190px;overflow:auto;padding:6px 0}
+.bubble-expanded-text[open]+.bubble-preview{display:none}
+.pet-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px;border-bottom:1px solid var(--kodama-border)}
+.pet-shortcuts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--kodama-border);border-radius:12px;background:var(--kodama-surface-raised);color:var(--kodama-ink);font:12px var(--kodama-font);cursor:pointer}
+.pet-shortcuts button>span{font-size:20px;color:var(--kodama-accent-deep)}
+.pet-shortcuts button:hover,.pet-shortcuts button[aria-pressed="true"]{background:var(--kodama-accent-soft);border-color:var(--kodama-accent)}
+
 .bubble-card.clickable:hover {
   border-color: color-mix(in srgb, var(--kodama-accent) 48%, var(--kodama-border));
   box-shadow: 0 13px 34px rgba(36, 58, 48, 0.18), inset 0 1px rgba(255, 255, 255, 0.88);
@@ -2806,14 +2821,14 @@ body[data-performance-mode="saver"] .spirit-spark {
 
 .bubble-head strong {
   color: var(--kodama-ink-soft);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 680;
 }
 
 .bubble-text {
   color: var(--kodama-ink);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
 .bubble-target {
@@ -2906,7 +2921,7 @@ body[data-performance-mode="saver"] .spirit-spark {
   min-width: 0;
   overflow: hidden;
   color: var(--kodama-ink);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 720;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -2924,13 +2939,13 @@ body[data-performance-mode="saver"] .spirit-spark {
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.74);
   color: var(--kodama-ink-muted);
-  font: 7.5px/1 var(--kodama-font);
+  font: 10px/1 var(--kodama-font);
 }
 
 .bubble-task-summary {
   margin-top: 4px;
   color: var(--kodama-ink-muted);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .bubble-task-summary strong {

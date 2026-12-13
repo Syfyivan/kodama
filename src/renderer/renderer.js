@@ -1429,8 +1429,13 @@ function setupInteraction() {
     say('摸摸~', 1600)
   })
 
+  bubble.addEventListener('toggle', (event) => {
+    if (!event.target.matches?.('.bubble-expanded-text')) return
+    requestAnimationFrame(() => { positionBubble(); refreshMouseInteractivity() })
+  }, true)
   bubble.addEventListener('click', (e) => {
     e.stopPropagation()
+    if (e.target.closest?.('.bubble-expanded-text')) return
     if (e.target.closest?.('[data-agent-session-drag-handle]')) return
     if (e.target.closest?.('[data-dismiss-all-bubbles]')) {
       if (areBubbleActionsCoolingDown()) return
@@ -2132,10 +2137,11 @@ function positionPanel() {
 
 function bubbleKind(event) {
   if (!event) return 'system'
+  if (event.type === 'task_failed') return 'failed'
   if (isWaiting(event)) return 'waiting'
+  if (isDone(event)) return 'done'
   if (event.source === 'lark') return 'lark'
   if (event.source === 'local') return 'agent'
-  if (isDone(event)) return 'done'
   return 'system'
 }
 
@@ -2432,7 +2438,10 @@ function renderBubbles() {
       `<button type="button" data-dismiss-bubble="${escapeHtml(item.id)}" title="忽略"${actionsCoolingDown ? ' disabled' : ''}>忽略</button>`,
       '</div>',
       '</div>',
-      `<div class="bubble-text">${escapeHtml(item.text)}</div>`,
+      `<span class="bubble-state-label">${escapeHtml(({ waiting: '等你处理', done: '已完成', failed: '未完成 · 需检查', agent: 'Agent 动态', lark: '新消息' })[item.kind] || '动态')}</span>`,
+      (String(item.text || '').length > 40 || String(item.text || '').split('\n').length > 2)
+        ? `<details class="bubble-expanded-text"><summary>查看完整消息</summary><div class="bubble-full-text">${escapeHtml(item.text)}</div></details><div class="bubble-text bubble-preview">${escapeHtml(item.text)}</div>`
+        : `<div class="bubble-text">${escapeHtml(item.text)}</div>`,
       targetText,
       '</article>',
     ].join('')
@@ -2774,6 +2783,19 @@ function setupLarkInbox() {
 
 function setupEventPanel() {
   setupAppearanceConfirm()
+  document.querySelector('.pet-shortcuts')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-pet-shortcut]')
+    if (!button) return
+    const action = button.dataset.petShortcut
+    if (action === 'feed') { appearanceFeed?.click(); return }
+    if (action === 'dnd') { setDndMode(!uiSettings.dndMode); return }
+    setActivePanelTab(action === 'focus' ? 'settings' : action)
+    if (action === 'focus') {
+      const input = document.getElementById('setting-focus-minutes')
+      input?.scrollIntoView({ block: 'center' })
+      input?.focus()
+    }
+  })
   panelClose?.addEventListener('click', () => togglePanel(false))
   appearancePanel?.addEventListener('click', (event) => chooseAppearance(event.target))
   appearanceFeed?.addEventListener('click', (event) => {
@@ -3353,6 +3375,7 @@ function openBubbleTarget(event = activeBubbleEvent, bubbleId = '') {
 }
 
 function syncSettingControls() {
+  document.querySelector('[data-pet-shortcut="dnd"]')?.setAttribute('aria-pressed', String(uiSettings.dndMode))
   if (settingPetScale) settingPetScale.value = String(Math.round(uiSettings.petScale * 100))
   if (settingPetScaleValue) settingPetScaleValue.textContent = `${Math.round(uiSettings.petScale * 100)}%`
   if (settingPetOpacity) settingPetOpacity.value = String(Math.round(uiSettings.petOpacity * 100))
