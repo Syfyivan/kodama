@@ -52,7 +52,26 @@ jobs:
 
       - run: pnpm test
 
-      - run: pnpm exec electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+      - name: Build package
+        shell: bash
+        run: |
+          extra_args=()
+          if [[ "$RUNNER_OS" == "macOS" && -z "${CSC_LINK:-}" ]]; then
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID APPLE_API_KEY APPLE_API_KEY_ID APPLE_API_ISSUER
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            extra_args+=("-c.mac.notarize=false")
+          fi
+
+          if [[ "$RUNNER_OS" == "Windows" && -z "${WIN_CSC_LINK:-}" ]]; then
+            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+          fi
+
+          publish_mode="never"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            publish_mode="always"
+          fi
+
+          pnpm exec electron-builder --publish "$publish_mode" "${extra_args[@]}"
 
       - uses: actions/upload-artifact@v4
         if: always()
